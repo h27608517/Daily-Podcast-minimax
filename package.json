@@ -1,0 +1,15 @@
+{
+  "name": "daily-podcast-personal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs",
+    "fetch-news": "node scripts/fetch-news.mjs",
+    "generate": "node scripts/generate-daily.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

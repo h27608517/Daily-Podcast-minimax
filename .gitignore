@@ -1,0 +1,11 @@
+.env
+.gitconfig
+node_modules/
+npm-debug.log*
+
+.DS_Store
+Thumbs.db
+
+data/raw/*.json
+data/daily/*/
+!data/daily/.gitkeep

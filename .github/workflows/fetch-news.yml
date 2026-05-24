@@ -1,0 +1,41 @@
+name: Fetch News And Trigger Daily Podcast
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 23:00 UTC is 07:00 in Asia/Shanghai.
+    - cron: "0 23 * * *"
+
+jobs:
+  fetch-news:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Fetch foreign news sources
+        run: node scripts/fetch-news.mjs
+
+      - name: Upload raw news and trigger server generation
+        env:
+          TENCENT_HOST: ${{ secrets.TENCENT_HOST }}
+          TENCENT_USER: ${{ secrets.TENCENT_USER }}
+          TENCENT_SSH_KEY: ${{ secrets.TENCENT_SSH_KEY }}
+          TENCENT_REMOTE_PATH: ${{ secrets.TENCENT_REMOTE_PATH }}
+        run: |
+          test -n "$TENCENT_HOST"
+          test -n "$TENCENT_USER"
+          test -n "$TENCENT_SSH_KEY"
+          test -n "$TENCENT_REMOTE_PATH"
+          mkdir -p ~/.ssh
+          printf "%s\n" "$TENCENT_SSH_KEY" > ~/.ssh/id_daily_podcast
+          chmod 600 ~/.ssh/id_daily_podcast
+          ssh-keyscan -H "$TENCENT_HOST" >> ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_daily_podcast "$TENCENT_USER@$TENCENT_HOST" "mkdir -p '$TENCENT_REMOTE_PATH/data/raw'"
+          scp -i ~/.ssh/id_daily_podcast data/raw/latest-raw-news.json "$TENCENT_USER@$TENCENT_HOST:$TENCENT_REMOTE_PATH/data/raw/latest-raw-news.json"
+          ssh -i ~/.ssh/id_daily_podcast "$TENCENT_USER@$TENCENT_HOST" "cd '$TENCENT_REMOTE_PATH' && npm run generate"

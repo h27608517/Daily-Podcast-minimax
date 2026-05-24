@@ -1,0 +1,16 @@
+[
+  {
+    "id": "ai-products",
+    "title": "AI 产品和模型更新",
+    "description": "关注新模型、AI 产品发布、应用层变化，以及这些变化对个人效率工具的影响。",
+    "priority": "high",
+    "status": "tracking"
+  },
+  {
+    "id": "global-tech-policy",
+    "title": "全球科技政策和监管",
+    "description": "关注美国、欧洲、中国在 AI、芯片、数据和平台监管上的新动向。",
+    "priority": "medium",
+    "status": "tracking"
+  }
+]

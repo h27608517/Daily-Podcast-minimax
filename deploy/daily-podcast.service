@@ -1,0 +1,16 @@
+[Unit]
+Description=Daily Podcast Personal App
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/daily-podcast
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node /opt/daily-podcast/server.mjs
+Restart=always
+RestartSec=5
+User=www-data
+Group=www-data
+
+[Install]
+WantedBy=multi-user.target

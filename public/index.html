@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#111827" />
+    <title>Daily Podcast</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Daily Podcast</p>
+          <h1 id="pageTitle">今日简报</h1>
+        </div>
+        <button id="generateBtn" class="icon-button" title="重新生成">↻</button>
+      </header>
+
+      <nav class="tabs" aria-label="页面">
+        <button class="tab active" data-tab="today">今日</button>
+        <button class="tab" data-tab="topics">话题</button>
+        <button class="tab" data-tab="history">历史</button>
+        <button class="tab" data-tab="feedback">反馈</button>
+      </nav>
+
+      <section id="todayView" class="view active">
+        <article class="hero-panel">
+          <div>
+            <p id="todayDate" class="muted">等待生成</p>
+            <h2 id="todayTitle">还没有今日内容</h2>
+            <p id="todaySummary" class="summary">GitHub Actions 抓取新闻后，腾讯云服务器会生成文字版和音频版。</p>
+          </div>
+          <audio id="audioPlayer" controls preload="metadata"></audio>
+        </article>
+
+        <section class="section">
+          <h2>文字版</h2>
+          <div id="brief" class="markdown empty">暂无内容</div>
+        </section>
+
+        <section class="section">
+          <h2>来源</h2>
+          <div id="sources" class="source-list"></div>
+        </section>
+      </section>
+
+      <section id="topicsView" class="view">
+        <div class="section">
+          <div class="section-heading">
+            <h2>跟踪话题</h2>
+            <button id="saveTopicsBtn" class="primary-button">保存</button>
+          </div>
+          <div id="topicsList" class="topic-list"></div>
+          <button id="addTopicBtn" class="secondary-button">添加话题</button>
+        </div>
+      </section>
+
+      <section id="historyView" class="view">
+        <div class="section">
+          <h2>历史</h2>
+          <div id="historyList" class="history-list"></div>
+        </div>
+      </section>
+
+      <section id="feedbackView" class="view">
+        <div class="section">
+          <h2>听后反馈</h2>
+          <form id="feedbackForm" class="feedback-form">
+            <label>
+              今天整体感觉
+              <select name="sentiment">
+                <option value="useful">有用，继续这样</option>
+                <option value="too_long">太长了</option>
+                <option value="too_shallow">太浅了</option>
+                <option value="not_relevant">相关性不够</option>
+              </select>
+            </label>
+            <label>
+              明天想调整什么
+              <textarea name="note" rows="5" placeholder="例如：继续跟踪 AI 硬件，但少讲融资新闻，多讲产品变化。"></textarea>
+            </label>
+            <button class="primary-button" type="submit">提交反馈</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

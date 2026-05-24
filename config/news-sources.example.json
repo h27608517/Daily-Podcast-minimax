@@ -1,0 +1,26 @@
+{
+  "lookbackHours": 36,
+  "maxItemsPerSource": 20,
+  "sources": [
+    {
+      "name": "Reuters Technology",
+      "type": "rss",
+      "url": "https://www.reutersagency.com/feed/?best-topics=tech&post_type=best"
+    },
+    {
+      "name": "TechCrunch",
+      "type": "rss",
+      "url": "https://techcrunch.com/feed/"
+    },
+    {
+      "name": "The Verge",
+      "type": "rss",
+      "url": "https://www.theverge.com/rss/index.xml"
+    },
+    {
+      "name": "MIT Technology Review",
+      "type": "rss",
+      "url": "https://www.technologyreview.com/feed/"
+    }
+  ]
+}
