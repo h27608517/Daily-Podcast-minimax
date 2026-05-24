@@ -3,20 +3,22 @@ name: Fetch News And Trigger Daily Podcast
 on:
   workflow_dispatch:
   schedule:
-    # 23:00 UTC is 07:00 in Asia/Shanghai.
     - cron: "0 23 * * *"
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
   fetch-news:
     runs-on: ubuntu-latest
     steps:
-- name: Checkout
-  uses: actions/checkout@v6
+      - name: Checkout
+        uses: actions/checkout@v6
 
-- name: Setup Node
-  uses: actions/setup-node@v6
-  with:
-    node-version: "24"
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
 
       - name: Fetch foreign news sources
         run: node scripts/fetch-news.mjs
