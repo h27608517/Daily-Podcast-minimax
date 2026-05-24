@@ -10,13 +10,13 @@ jobs:
   fetch-news:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+- name: Checkout
+  uses: actions/checkout@v6
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
+- name: Setup Node
+  uses: actions/setup-node@v6
+  with:
+    node-version: "24"
 
       - name: Fetch foreign news sources
         run: node scripts/fetch-news.mjs
