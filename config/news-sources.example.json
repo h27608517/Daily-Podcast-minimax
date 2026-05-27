@@ -3,24 +3,79 @@
   "maxItemsPerSource": 20,
   "sources": [
     {
-      "name": "Reuters Technology",
+      "name": "Google News Taiwan Top",
       "type": "rss",
-      "url": "https://www.reutersagency.com/feed/?best-topics=tech&post_type=best"
+      "url": "https://news.google.com/rss?hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
     },
     {
-      "name": "TechCrunch",
+      "name": "Google News US Top",
       "type": "rss",
-      "url": "https://techcrunch.com/feed/"
+      "url": "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en"
     },
     {
-      "name": "The Verge",
+      "name": "Google News AI",
       "type": "rss",
-      "url": "https://www.theverge.com/rss/index.xml"
+      "url": "https://news.google.com/rss/search?q=artificial%20intelligence%20OR%20AI&hl=en-US&gl=US&ceid=US:en"
     },
     {
-      "name": "MIT Technology Review",
+      "name": "Google News AI zh-TW",
       "type": "rss",
-      "url": "https://www.technologyreview.com/feed/"
+      "url": "https://news.google.com/rss/search?q=%E4%BA%BA%E5%B7%A5%E6%99%BA%E6%85%A7%20OR%20AI&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
+    },
+    {
+      "name": "Google News Business",
+      "type": "rss",
+      "url": "https://news.google.com/rss/search?q=business%20markets%20economy&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Google News Financial Markets",
+      "type": "rss",
+      "url": "https://news.google.com/rss/search?q=financial%20markets%20stocks%20bonds%20Fed&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Google News Crypto",
+      "type": "rss",
+      "url": "https://news.google.com/rss/search?q=cryptocurrency%20bitcoin%20ethereum%20crypto&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Google News Taiwan",
+      "type": "rss",
+      "url": "https://news.google.com/rss/search?q=Taiwan%20politics%20technology%20economy&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Google News China",
+      "type": "rss",
+      "url": "https://news.google.com/rss/search?q=China%20technology%20economy%20policy&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Google News Gaming",
+      "type": "rss",
+      "url": "https://news.google.com/rss/search?q=gaming%20video%20games%20Nintendo%20Sony%20Xbox&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "BBC Technology",
+      "type": "rss",
+      "url": "https://feeds.bbci.co.uk/news/technology/rss.xml"
+    },
+    {
+      "name": "The Guardian Technology",
+      "type": "rss",
+      "url": "https://www.theguardian.com/uk/technology/rss"
+    },
+    {
+      "name": "The Guardian Business",
+      "type": "rss",
+      "url": "https://www.theguardian.com/uk/business/rss"
+    },
+    {
+      "name": "The Guardian World",
+      "type": "rss",
+      "url": "https://www.theguardian.com/world/rss"
+    },
+    {
+      "name": "The Guardian Games",
+      "type": "rss",
+      "url": "https://www.theguardian.com/games/rss"
     }
   ]
 }
