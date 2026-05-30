@@ -97,6 +97,31 @@ async function handleApi(req, res, url) {
     return;
   }
 
+  if (req.method === "POST" && url.pathname === "/api/news-feedback") {
+    requireToken(req);
+    const payload = await readBodyJson(req);
+    const feedback = await readJson("feedback.json", []);
+    const record = {
+      id: crypto.randomUUID(),
+      type: "news_item",
+      createdAt: new Date().toISOString(),
+      date: payload.date || getLocalDate(),
+      action: payload.action,
+      item: payload.item || {}
+    };
+    feedback.push(record);
+    await writeJson("feedback.json", feedback);
+
+    if (payload.action === "interested" || payload.action === "deep_dive") {
+      const topics = await readJson("topics.json", []);
+      const updated = upsertTopicFromNewsItem(topics, record);
+      await writeJson("topics.json", updated);
+    }
+
+    sendJson(res, 200, { ok: true });
+    return;
+  }
+
   if (req.method === "POST" && url.pathname === "/api/generate-now") {
     requireToken(req);
     runGenerate();
@@ -164,7 +189,12 @@ async function readDaily(date) {
   return {
     ready: true,
     ...item,
-    audioUrl: item.audioFile ? `/daily/${date}/${item.audioFile}` : item.audioUrl
+    audioUrl: item.audioFile ? `/daily/${date}/${item.audioFile}` : item.audioUrl,
+    audioUrls: Array.isArray(item.audioFiles)
+      ? item.audioFiles.map((file) => `/daily/${date}/${file}`)
+      : item.audioFile
+        ? [`/daily/${date}/${item.audioFile}`]
+        : item.audioUrls || []
   };
 }
 
@@ -195,6 +225,58 @@ function runGenerate() {
     detached: true
   });
   child.unref();
+}
+
+function upsertTopicFromNewsItem(topics, record) {
+  const item = record.item || {};
+  const sourceUrl = item.sourceUrl || item.url || "";
+  const existing = topics.find((topic) => topic.sourceUrl === sourceUrl || normalizeTitle(topic.title) === normalizeTitle(item.title));
+  const priority = record.action === "deep_dive" ? "high" : "medium";
+  const followUp = record.action === "deep_dive" ? "想深度了解" : "感兴趣，继续跟踪";
+  const description = [
+    `${followUp}：${item.summary || item.title || ""}`,
+    item.whyItMatters ? `值得关注：${item.whyItMatters}` : "",
+    sourceUrl ? `来源：${sourceUrl}` : ""
+  ].filter(Boolean).join("\n");
+
+  if (existing) {
+    existing.status = "tracking";
+    existing.priority = priority === "high" ? "high" : existing.priority || priority;
+    existing.description = mergeDescription(existing.description, description);
+    existing.updatedAt = new Date().toISOString();
+    return topics;
+  }
+
+  topics.push({
+    id: `news-${slugify(item.title || record.id)}`,
+    title: item.title || "未命名新闻话题",
+    description,
+    priority,
+    status: "tracking",
+    sourceUrl,
+    createdFrom: "news-feedback",
+    createdAt: new Date().toISOString()
+  });
+  return topics;
+}
+
+function mergeDescription(current, addition) {
+  if (!current) return addition;
+  if (!addition || current.includes(addition)) return current;
+  return `${current}\n\n${addition}`;
+}
+
+function normalizeTitle(value) {
+  return String(value || "").trim().toLowerCase();
+}
+
+function slugify(value) {
+  return String(value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9\u4e00-\u9fa5]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 80) || Date.now().toString();
 }
 
 async function readJson(relativePath, fallback) {
