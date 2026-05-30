@@ -188,8 +188,14 @@ async function synthesizeSpeech(text) {
   if (contentType.includes("audio/")) return Buffer.from(await response.arrayBuffer());
 
   const data = await response.json();
-  const audio = data.data?.audio || data.audio || data.audio_file || "";
+  const audio = data.data?.audio || data.data?.audio_file || data.data?.audio_url || data.audio || data.audio_file || data.audio_url || "";
   if (!audio) throw new Error("MiniMax TTS response did not include audio data");
+
+  if (/^https?:\/\//i.test(audio)) {
+    const audioResponse = await fetch(audio);
+    if (!audioResponse.ok) throw new Error(`MiniMax TTS audio download failed ${audioResponse.status}`);
+    return Buffer.from(await audioResponse.arrayBuffer());
+  }
 
   if (/^[0-9a-f]+$/i.test(audio)) return Buffer.from(audio, "hex");
   return Buffer.from(audio, "base64");
