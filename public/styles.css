@@ -205,6 +205,7 @@ audio {
 
 .news-card.selected {
   border-color: var(--accent);
+  background: #f7fbfa;
 }
 
 .news-card h3 {
@@ -227,6 +228,14 @@ audio {
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 10px;
+}
+
+.feedback-status {
+  min-height: 20px;
+  margin: 8px 0 0;
+  color: var(--accent-strong);
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .small-button {

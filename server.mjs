@@ -112,13 +112,15 @@ async function handleApi(req, res, url) {
     feedback.push(record);
     await writeJson("feedback.json", feedback);
 
+    let savedTopic = null;
     if (payload.action === "interested" || payload.action === "deep_dive") {
       const topics = await readJson("topics.json", []);
-      const updated = upsertTopicFromNewsItem(topics, record);
+      const { topics: updated, topic } = upsertTopicFromNewsItem(topics, record);
       await writeJson("topics.json", updated);
+      savedTopic = topic;
     }
 
-    sendJson(res, 200, { ok: true });
+    sendJson(res, 200, { ok: true, feedback: record, topic: savedTopic });
     return;
   }
 
@@ -244,10 +246,10 @@ function upsertTopicFromNewsItem(topics, record) {
     existing.priority = priority === "high" ? "high" : existing.priority || priority;
     existing.description = mergeDescription(existing.description, description);
     existing.updatedAt = new Date().toISOString();
-    return topics;
+    return { topics, topic: existing };
   }
 
-  topics.push({
+  const topic = {
     id: `news-${slugify(item.title || record.id)}`,
     title: item.title || "未命名新闻话题",
     description,
@@ -256,8 +258,9 @@ function upsertTopicFromNewsItem(topics, record) {
     sourceUrl,
     createdFrom: "news-feedback",
     createdAt: new Date().toISOString()
-  });
-  return topics;
+  };
+  topics.push(topic);
+  return { topics, topic };
 }
 
 function mergeDescription(current, addition) {

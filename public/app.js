@@ -2,6 +2,7 @@ const state = {
   today: null,
   topics: [],
   history: [],
+  feedback: [],
   audioUrls: [],
   audioIndex: 0
 };
@@ -31,7 +32,7 @@ init();
 async function init() {
   bindTabs();
   bindActions();
-  await Promise.all([loadToday(), loadTopics(), loadHistory()]);
+  await Promise.all([loadToday(), loadTopics(), loadHistory(), loadFeedback()]);
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/service-worker.js").catch(() => {});
   }
@@ -104,6 +105,11 @@ async function loadHistory() {
   renderHistory();
 }
 
+async function loadFeedback() {
+  state.feedback = await api("/api/feedback");
+  if (state.today?.ready) renderNewsItems(state.today.items || []);
+}
+
 function renderToday() {
   const item = state.today;
   if (!item?.ready) {
@@ -154,35 +160,42 @@ function setAudioSource(autoplay) {
 
 function renderNewsItems(items) {
   els.newsItems.innerHTML = items.length
-    ? items.map((item, index) => `
-      <article class="news-card" data-index="${index}">
+    ? items.map((item, index) => {
+      const saved = findSavedNewsFeedback(item);
+      return `
+      <article class="news-card ${saved ? "selected" : ""}" data-index="${index}">
         <div class="news-meta">${escapeHtml(item.topic || "其他")} ${item.sourceName ? `· ${escapeHtml(item.sourceName)}` : ""}</div>
         <h3>${escapeHtml(item.title || "未命名新闻")}</h3>
         <p>${escapeHtml(item.summary || "")}</p>
         ${item.whyItMatters ? `<p class="muted">为什么重要：${escapeHtml(item.whyItMatters)}</p>` : ""}
+        <p class="feedback-status">${saved ? feedbackLabel(saved.action) : ""}</p>
         <div class="feedback-row">
-          <button class="small-button" data-action="interested">感兴趣</button>
-          <button class="small-button" data-action="deep_dive">想深度了解</button>
-          <button class="small-button quiet" data-action="not_interested">不感兴趣</button>
+          <button class="small-button" data-action="interested" ${saved ? "disabled" : ""}>感兴趣</button>
+          <button class="small-button" data-action="deep_dive" ${saved ? "disabled" : ""}>想深度了解</button>
+          <button class="small-button quiet" data-action="not_interested" ${saved ? "disabled" : ""}>不感兴趣</button>
         </div>
       </article>
-    `).join("")
+    `;
+    }).join("")
     : `<p class="muted">这一期还没有结构化话题，下一次生成后会出现可互动卡片。</p>`;
 
   els.newsItems.querySelectorAll("button[data-action]").forEach((button) => {
     button.addEventListener("click", async () => {
       const card = button.closest(".news-card");
       const newsItem = items[Number(card.dataset.index)];
-      await sendNewsFeedback(button.dataset.action, newsItem);
+      const result = await sendNewsFeedback(button.dataset.action, newsItem);
+      state.feedback.push(result.feedback);
       card.classList.add("selected");
-      button.textContent = "已记录";
-      button.disabled = true;
+      card.querySelector(".feedback-status").textContent = feedbackLabel(button.dataset.action);
+      card.querySelectorAll("button[data-action]").forEach((item) => {
+        item.disabled = true;
+      });
     });
   });
 }
 
 async function sendNewsFeedback(action, item) {
-  await api("/api/news-feedback", {
+  const result = await api("/api/news-feedback", {
     method: "POST",
     body: {
       date: state.today?.date,
@@ -192,10 +205,33 @@ async function sendNewsFeedback(action, item) {
   });
   if (action === "interested" || action === "deep_dive") {
     await loadTopics();
-    alert("已加入后续跟踪话题，明天会参考。");
+    alert("已记录，并加入后续跟踪话题。明天会参考。");
   } else {
     alert("已记录，明天会减少类似内容。");
   }
+  return result;
+}
+
+function findSavedNewsFeedback(item) {
+  const key = feedbackItemKey(item);
+  return [...state.feedback].reverse().find((record) => (
+    record.type === "news_item"
+    && record.date === state.today?.date
+    && feedbackItemKey(record.item || {}) === key
+  ));
+}
+
+function feedbackItemKey(item) {
+  return item.id || item.sourceUrl || item.url || item.title || "";
+}
+
+function feedbackLabel(action) {
+  const labels = {
+    interested: "已记录：感兴趣，明天会继续跟踪。",
+    deep_dive: "已记录：想深度了解，已加入高优先级话题。",
+    not_interested: "已记录：不感兴趣，明天会减少类似内容。"
+  };
+  return labels[action] || "已记录";
 }
 
 function renderTopics() {
